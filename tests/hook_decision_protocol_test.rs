@@ -575,6 +575,30 @@ mod hook_check {
         assert_eq!(sb.rewrite("rtk git status"), (3, "rtk git status".into()));
     }
 
+    #[test]
+    fn opencode_respects_jsonc() {
+        let sb = Sandbox::bare();
+        std::fs::write(
+            sb.project.join("opencode.jsonc"),
+            r#"{
+                "$schema": "https://opencode.ai/config.json", // keep URL slashes
+                "permissions": [
+                    /* Leave the original command visible for approval. */
+                    {"action":"shell", "resource":"git status", "effect":"ask",},
+                ],
+            }"#,
+        )
+        .expect("write OpenCode permissions");
+
+        for (command, expected) in [
+            ("git status", "{}"),
+            ("git diff", r#"{"command":"rtk git diff"}"#),
+        ] {
+            let (code, stdout, stderr) = sb.run(&["hook", "opencode", "--", command]);
+            assert_eq!((code, stdout.trim()), (0, expected), "{stderr}");
+        }
+    }
+
     /// Every install target answers; only a genuine typo is rejected.
     #[test]
     fn answers_for_every_supported_agent() {

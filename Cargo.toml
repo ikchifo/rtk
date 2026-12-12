@@ -67,6 +67,7 @@ walkdir = "2"
 regex = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
+serde_json_lenient = "0.2.4"
 colored = "3"
 dirs = "7"
 # Pinned to what the proxy crate's icm-store links: libsqlite3-sys declares

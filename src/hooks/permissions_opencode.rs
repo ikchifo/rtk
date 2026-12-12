@@ -396,7 +396,8 @@ fn read_first_config(dir: &Path) -> Option<Value> {
 
 fn read_config(path: &Path) -> Option<Value> {
     let content = std::fs::read_to_string(path).ok()?;
-    match crate::core::utils::from_json_str::<Value>(&content) {
+    let content = crate::core::utils::strip_leading_bom(&content);
+    match serde_json_lenient::from_str::<Value>(content) {
         Ok(v) => Some(v),
         Err(_) => {
             eprintln!(
