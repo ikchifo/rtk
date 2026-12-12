@@ -1,6 +1,6 @@
 use crate::cmds::system::json_cmd;
 use crate::core::shell::{display_args, with_args};
-use crate::core::stream::exec_capture;
+use crate::core::stream::exec_capture_stdin;
 use crate::core::tracking;
 use crate::core::utils::resolved_command;
 use anyhow::{Context, Result};
@@ -22,7 +22,7 @@ pub fn run(args: &[String], verbose: u8) -> Result<i32> {
 
     let mut cmd = resolved_command("jq");
     cmd.args(args);
-    let result = exec_capture(&mut cmd).context("failed to run jq")?;
+    let result = exec_capture_stdin(&mut cmd).context("failed to run jq")?;
 
     let raw_output = format!("{}{}", result.stdout, result.stderr);
 
